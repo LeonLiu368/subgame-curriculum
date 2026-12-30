@@ -68,12 +68,14 @@ Dark green means no prior work was found. Light green means the part is new for 
 | **TSCL** 2017 | A bandit teacher picks tasks by learning slope. It re-samples tasks the student starts to forget. | An order of magnitude faster than uniform sampling ([1707.00183](https://arxiv.org/abs/1707.00183)) | Forgetting check for sub-tasks that share skills. |
 | **R-Zero** 2025 | Challenger targets a 50% Solver pass rate. | Declines after a few iterations (math 49.12→46.52) [fetch-tool summary] ([2508.05004](https://arxiv.org/html/2508.05004)) | Self-play collapse risk. |
 | **SPADE** 2026 | An LLM designer writes multi-turn environments. Reward = hint-gap regret (weight 0.4) + win-rate band [0.4, 0.6] (weight 0.6). | Qwen3-30B-A3B 50.2→58.3. EMA learning progress gets only 55.9. Without a corpus, diversity drops 0.68→0.04 [fetch-tool summary] ([2608.19197](https://arxiv.org/html/2608.19197)) | **Strongest curriculum competitor.** |
+| **RLVE** 2025 (ICML 2026) | 400 hand-built verifiable puzzle environments, each with an integer difficulty d. Per environment: sample d from a window [h−3, h]; raise h by 1 once accuracy at h reaches 90%. Never lowers d. | ProRL-1.5B: +3.37% average on 6 reasoning benchmarks vs +0.49% for continued RL with 3×+ compute. Adaptive beats a low static range (saturates) and a high one (wasted rollouts). Held-out score rises with 1→4→16→256 environments [compute and scaling numbers: fetch-tool summary] ([2511.07317](https://arxiv.org/abs/2511.07317)) | **Closest per-environment difficulty rule.** Names automatic environment building as future work. |
 | **GenEnv** 2025 | Trains an LLM task simulator to stay in the agent's ZPD. | Up to +40.3% over 7B baselines ([2512.19682](https://arxiv.org/abs/2512.19682)) | ZPD for text tasks, not game states. |
 | **PAPRIKA** 2025 | Learning-potential curriculum over multi-turn task groups. | Only +1.4% average over uniform sampling ([2502.17543](https://arxiv.org/html/2502.17543v2)) | Ordering adds little for multi-turn LLM agents. |
 | **Syllabus / Craftax** | Curriculum learning and UED on NetHack and Craftax. | "Existing methods do not directly transfer" ([2411.11318](https://arxiv.org/abs/2411.11318)). UED makes no material progress on Craftax ([2402.16801](https://arxiv.org/abs/2402.16801)) | Negative priors to address head-on. |
 
 **Remaining gap**
 - No study compares curriculum vs a flat mix vs DAPO filtering alone on a multi-turn game agent with a held-out game.
+- RLVE adapts difficulty per environment, but on single-turn puzzles that humans built. Nobody has run a per-sub-task difficulty window on multi-turn game agents.
 - The 10-40% band sits **below the variance peak**: p(1−p) is 0.09 at 10% and 0.25 at 50%. Every rule above targets about 50%.
 
 ### 2.3 Game skill decomposition: in NetHack, humans have always picked the skills
@@ -185,7 +187,7 @@ Dark green means no prior work was found. Light green means the part is new for 
 | Hint check | SkillGym, SPADE | ■■□□□ Low-Med | The rate-based version is a small extension |
 | Sub-tasks as executable environments | OMNI-EPIC, GenSim, Script2Play, MiniHack | ■■□□□ Low-Med | Reusing the real engine (MiniHack / NetHack+) adds fidelity |
 | Difficulty knobs | Reasoning Gym, ACCEL, LEACL, AgentGen | ■□□□□ Low | Standard |
-| ZPD band curriculum | DAPO, SFL, R-Zero, SPADE, GenEnv | ■□□□□ Low | Standard. The 10-40% band is unusual and untested. |
+| ZPD band curriculum | DAPO, SFL, R-Zero, SPADE, GenEnv, RLVE | ■□□□□ Low | Standard. The 10-40% band is unusual and untested. |
 | No-op = 0% / oracle passes | ABC, Agent-Eval Checklist, Terminal-Bench | ■□□□□ Low | Best practice |
 | Qwen3.5-9B SFT then RL | Player-1, 2611.21710, Lumine 2 base | ■□□□□ Low | Same model and recipe already published |
 | **Whole pipeline** | EnvGen + SPADE + SkillGym + Player-1 | ■■■■□ **Med-High** | No single paper covers it. Reviewers will judge it by the controls in Section 6. |
@@ -198,6 +200,7 @@ Dark green means no prior work was found. Light green means the part is new for 
 |---|---|---|---|
 | **EnvGen** ([2403.12014](https://arxiv.org/abs/2403.12014)) | LLM makes training variants of one target game. Gains measured back on that game. | Config knobs only. Small RL net. No validation. No unseen game. | "EnvGen edits the game's settings. We build new sub-games that isolate single skills, and we check each one." |
 | **SPADE** ([2608.19197](https://arxiv.org/abs/2608.19197)) | Hint-gap regret. Win-rate band. LLM-written multi-turn environments. | Open-ended, grounded in a text corpus. No target game. No skill ban. | "SPADE asks for interesting tasks. We ask for tasks taken from one game, and we verify each one needs its skill." |
+| **RLVE** ([2511.07317](https://arxiv.org/abs/2511.07317)) | Adaptive difficulty per environment; verifier per environment; more environments → better held-out transfer | 400 environments built by hand. Single-turn puzzles. No skill check. Difficulty only rises. | "RLVE scales hand-built environments and names automatic building as future work. We build them from one game, check each, and let difficulty fall as well as rise." |
 | **SkillGym** ([2609.27717](https://arxiv.org/abs/2609.27717)) | With/without-skill acceptance test | One-sided, binary, docker tasks, no ban, no games | "We add the negative control and use pass rates over many rollouts." |
 | **MaestroMotif** ([2412.08542](https://arxiv.org/abs/2412.08542)) | NetHack skills with LLM-written start/stop code | Humans choose the 5 skills. Trained in full NLE. Small RL policy. | "The LLM chooses the skills, not the designer." |
 | **CodeHack** ([2609.31076](https://arxiv.org/abs/2609.31076)) | LLM agent with NetHack skills, trained with RL | 78 hand-written skills. Action abstraction, not a curriculum. | Use its library as a hand-designed baseline. |
@@ -243,12 +246,13 @@ Lumine 2's failure list includes "Lack of Failure Reflection" and "Insufficient 
 | 14 | Spurious-reward run | Do gains come from the task signal at all? | [2506.10947](https://arxiv.org/abs/2506.10947) |
 | 15 | Wiki-in-prompt vs practice sub-tasks | Does practice close the knowing-doing gap better than reading? | [2504.16078](https://arxiv.org/abs/2504.16078) |
 | 16 | General-benchmark regressions (AIME, GPQA, ARC) | Did game training cost general skills? | GameScaling collapse ([2610.20584](https://arxiv.org/html/2610.20584)); Reasoning Gym ARC drop [fetch-tool summary] ([2505.24760](https://arxiv.org/html/2505.24760)) |
+| 17 | **RLVE-style rule:** per-sub-task window, step up at 90% | Does a 10-40% band beat a simple promote-at-90% rule? | [2511.07317](https://arxiv.org/abs/2511.07317) |
 
 ---
 
 ## 8. Design changes the literature suggests
 
-1. **Test the band against about 50%.** Run 10-40% against 25-75% and against p(1−p) sampling. Every selection rule found peaks near 50% ([2504.03380](https://arxiv.org/abs/2504.03380); [2408.15099](https://arxiv.org/abs/2408.15099)). Also try SPADE's hint-gap signal, which beat EMA learning progress by 2.4 points [fetch-tool summary] ([2608.19197](https://arxiv.org/html/2608.19197)).
+1. **Test the band against about 50%.** Run 10-40% against 25-75% and against p(1−p) sampling and against RLVE's per-environment rule (window of 4 levels, step up at 90%) ([2511.07317](https://arxiv.org/abs/2511.07317)). Every selection rule found peaks near 50% ([2504.03380](https://arxiv.org/abs/2504.03380); [2408.15099](https://arxiv.org/abs/2408.15099)). Also try SPADE's hint-gap signal, which beat EMA learning progress by 2.4 points [fetch-tool summary] ([2608.19197](https://arxiv.org/html/2608.19197)).
 2. **Make DAPO filtering the floor.** Report the curriculum's gain *over* DAPO, not over uniform sampling ([2503.14476](https://arxiv.org/abs/2503.14476)).
 3. **Add a cross-episode objective,** or drop the meta-learning claim.
    - LaMer: +11 to +19% over per-episode RL ([2512.16848](https://arxiv.org/abs/2512.16848)).
@@ -276,6 +280,11 @@ Lumine 2's failure list includes "Lack of Failure Reflection" and "Insufficient 
     - NetHack+ BAL_min ([2612.06161](https://arxiv.org/abs/2612.06161)).
     - Attempt-2 minus attempt-1 slope.
     - Separate scores for "stated the rule" and "acted on the rule."
+12. **Design knobs the RLVE way** ([2511.07317](https://arxiv.org/abs/2511.07317)).
+    - Nest levels: level N+1 contains level N as a sub-problem (sorting N+1 items includes sorting N).
+    - Keep a difficulty window per sub-task, not one global band. Add what RLVE lacks: step down when a sub-task's score drops (also a forgetting check).
+    - Log the **effective prompt ratio** (share of rollout groups with mixed rewards). It shows directly whether training stays in the ZPD.
+    - Run a count-scaling curve: 1, 4, 16 and all sub-tasks, as RLVE does with 1→256 environments.
 
 ---
 
