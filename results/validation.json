@@ -95,7 +95,7 @@
   "n": 30,
   "p_removed": 8.455616946072368e-18,
   "keep": true,
-  "solver_ticks": 306
+  "solver_ticks": 241
  },
  "dark_doors/2": {
   "wins": {
@@ -109,7 +109,7 @@
   "n": 30,
   "p_removed": 8.455616946072368e-18,
   "keep": true,
-  "solver_ticks": 339
+  "solver_ticks": 274
  },
  "dark_doors/3": {
   "wins": {
@@ -123,7 +123,7 @@
   "n": 30,
   "p_removed": 8.455616946072368e-18,
   "keep": true,
-  "solver_ticks": 462
+  "solver_ticks": 342
  },
  "build_order/1": {
   "wins": {
@@ -137,7 +137,7 @@
   "n": 30,
   "p_removed": 2.621241253282434e-16,
   "keep": true,
-  "solver_ticks": 390
+  "solver_ticks": 332
  },
  "build_order/2": {
   "wins": {
@@ -151,7 +151,7 @@
   "n": 30,
   "p_removed": 8.455616946072368e-18,
   "keep": true,
-  "solver_ticks": 438
+  "solver_ticks": 372
  },
  "build_order/3": {
   "wins": {
@@ -165,6 +165,6 @@
   "n": 30,
   "p_removed": 8.455616946072368e-18,
   "keep": true,
-  "solver_ticks": 506
+  "solver_ticks": 428
  }
 }

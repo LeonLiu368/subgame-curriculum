@@ -12,6 +12,7 @@ from PIL import Image, ImageDraw
 W, H, HUD = 320, 200, 40           # 3D view 320x200 plus a 40-pixel bar = 320x240
 FOV = math.radians(90)
 TURN, MOVE = 4.0, 0.10             # degrees and cells per tick
+MAX_HOLD = 60
 KEYS = ("W", "S", "A", "D", "LEFT", "RIGHT", "FIRE")
 COLORS = {"red": (214, 72, 66), "blue": (58, 110, 200), "green": (70, 160, 92), "yellow": (232, 186, 52),
           "purple": (142, 84, 176), "orange": (232, 130, 50), "teal": (52, 164, 168), "pink": (232, 130, 170),
@@ -50,6 +51,9 @@ class SubGame:
         self.wall, self.floor, self.sky = (206, 196, 178), (150, 142, 128), (226, 230, 232)
         self.fog = None
         self.setup()
+        self.instructions += (f" One tick turns {TURN:.0f} degrees" + (f" or moves {MOVE} wall panels" if self.k.get("walk", True) else "")
+                              + f". The view is 90 degrees wide. One action can last up to {MAX_HOLD} ticks. The world "
+                              f"only moves when you act. You have {self.max_ticks} ticks.")
 
     # ---- rules, filled in by each sub-game
     def setup(self): ...
@@ -61,7 +65,7 @@ class SubGame:
     def step(self, keys=(), ticks=1):
         """Hold keys for some ticks. Returns (image, done)."""
         keys = {k for k in keys if k in KEYS}
-        for _ in range(max(1, min(int(ticks), 60))):
+        for _ in range(max(1, min(int(ticks), MAX_HOLD))):
             if self.done:
                 break
             self._move(keys)
@@ -97,7 +101,7 @@ class SubGame:
         if not self.solid(self.x, self.y + dy + math.copysign(pad, dy)):
             self.y += dy
 
-    # ---- what can be seen; solvers may only use this, never hidden state
+    # ---- geometry helpers for rules and solvers
     def bearing(self, x, y):
         return wrap(math.degrees(math.atan2(y - self.y, x - self.x)) - self.a)
 

@@ -1,26 +1,34 @@
 # subgame-curriculum
 
-Research on splitting a hard game into small, checked sub-games, then training an LLM agent on them as a curriculum.
+Split a hard game into small sub-games. Each sub-game needs one skill. Then train an agent on them and test
+if the skill carries over to the hard game, and to games it never saw.
 
-## Idea
+| `lead_shot` | `first_threat` | `dark_doors` | `build_order` |
+|---|---|---|---|
+| ![](docs/media/lead_shot.gif) | ![](docs/media/first_threat.gif) | ![](docs/media/dark_doors.gif) | ![](docs/media/build_order.gif) |
+| Predict motion | Choose the first threat | Remember places | Order the steps |
 
+The games are original. They use no assets from Doom or Minecraft. The clips show the scripted solver.
+
+**Status:** 4 sub-games pass the free checks. No model has played them yet. See [docs/poc.md](docs/poc.md).
+
+## Run
+
+```bash
+uv run python -m subgames.play dark_doors --seed 1000 --actions "W:10 LEFT+W:5" --frame now.png
 ```
-Hard game (NetHack)
-  → 1. LLM proposes sub-tasks (mechanics + strategies)
-  → 2. Validate each: no-op = 0%, oracle passes, hint raises pass, skill ban lowers pass
-  → 3. Difficulty knobs
-  → 4. Adaptive curriculum (zone of proximal development)
-  → 5. Train (Qwen3.5-9B, SFT then RL)
-  → Test: full hard game + a new game never decomposed (learning to explore)
+```bash
+uv run python -m subgames.validate
+```
+```bash
+uv run --extra dev pytest
 ```
 
 ## Contents
 
 | Path | What |
 |---|---|
-| `docs/literature-review/report.md` | Literature review: prior work, novelty ranking, controls, design changes |
-| `docs/literature-review/notes/` | Research notes behind the review (6 areas) |
-
-## Related
-
-- [nethack-tasks](https://github.com/LeonLiu368/nethack-tasks): the MiniHack/NetHack task harness and hint/ban eval runs.
+| `subgames/` | Engine, games, free checks, replay tool |
+| `skill_analysis/doom/` | Which skills Doom needs (measured) |
+| `skill_analysis/minecraft/` | Which skills Minecraft needs (from the rules only) |
+| `docs/poc.md` | Plan, status, lessons learned |

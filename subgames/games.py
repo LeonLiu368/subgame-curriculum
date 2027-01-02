@@ -1,8 +1,12 @@
 """The sub-games. Each one is built so that ONE skill is needed to win.
 
-Every game has: a success check, difficulty levels, a scripted solver that sees only what the
-screen shows, the same solver with the skill switched off, a 'removed' variant (the thing the
+Every game has: a success check, difficulty levels, a scripted solver, the same solver with the
+skill switched off, a 'removed' variant (the thing the
 skill needs is taken away) and a 'control' variant (an equal change that should not matter).
+
+The solvers read exact positions from the game, not pixels, and some know where things are before
+they see them. They prove that a game can be won and that the skill matters to the rules. They do
+NOT prove that a model can win from the images.
 """
 import itertools
 import math
@@ -239,8 +243,9 @@ class DarkDoors(SubGame):
     skill = "Remember where things are"
     target = "Doom (keys and doors), Minecraft (finding the way back)"
     instructions = ("A hallway has 6 coloured doors. Walk to the key at the far end. It shows which doors to open and "
-                    "in what order (bottom bar). When you take the key, all doors turn grey. Walk into the right "
-                    "doors in order. One wrong door and you lose. Keys: W, S, A, D, LEFT, RIGHT.")
+                    "in what order (bottom bar). When you take the key, all doors turn grey. Stand near a door, "
+                    "face it and press FIRE to open it. Open the right doors in order. One wrong door and you lose. "
+                    "Keys: W, S, A, D, LEFT, RIGHT, FIRE.")
     removed_note = "When you take the key, the doors also swap places, so what you remember is wrong."
     control_note = "When you take the key, the walls and floor change colour. The doors stay in place."
     knobs = {1: dict(doors=6, seq=2), 2: dict(doors=8, seq=2), 3: dict(doors=8, seq=3)}
@@ -256,7 +261,7 @@ class DarkDoors(SubGame):
         self.door = dict(zip(spots, cols))
         self.seq = self.rng.sample(cols, self.k["seq"])
         self.key = Thing(L - 1.5, 2.5, "white", "cross", .5, .4)
-        self.things, self.have, self.opened = [self.key], False, []
+        self.things, self.have, self.opened, self.held = [self.key], False, [], False
         self.paint()
 
     def paint(self):
@@ -279,16 +284,22 @@ class DarkDoors(SubGame):
                     self.wall, self.floor = (150, 176, 196), (110, 128, 120)
                 self.paint()
             return
-        # a door opens when you walk into it
-        cx = int(self.x)
-        touch = (cx, 0) if self.y < 1.36 else (cx, 4) if self.y > 3.64 else None
-        if touch in self.door and touch not in self.opened and "W" in keys:
+        # choose with FIRE, so a steering slip is not counted as a wrong choice
+        near = [p for p in self.door if p not in self.opened and self.dist(*self.front(p)) < 1.9
+                and abs(self.bearing(*self.front(p))) < 20]
+        if "FIRE" in keys and not self.held and near:
+            touch = min(near, key=lambda p: abs(self.bearing(*self.front(p))))
             if self.door[touch] != self.seq[len(self.opened)]:
                 return self.end(False, "wrong door")
             self.opened.append(touch)
             self.paint()
             if len(self.opened) == len(self.seq):
                 self.end(True, "all doors opened")
+        self.held = "FIRE" in keys
+
+    @staticmethod
+    def front(p):
+        return p[0] + .5, 1.0 if p[1] == 0 else 4.0
 
     def hud(self, d):
         if self.have:
@@ -299,7 +310,7 @@ class DarkDoors(SubGame):
             icon(d, 30, 220, 10, "white", "cross")
 
     def sees(self, spot):
-        x, y = spot[0] + .5, 1.0 if spot[1] == 0 else 4.0
+        x, y = self.front(spot)
         return abs(self.bearing(x, y)) < 42 and self.dist(x, y) < 6
 
     def solver(self, skill=True):
@@ -310,27 +321,19 @@ class DarkDoors(SubGame):
             yield keys, n
         for c in self.seq:
             p = memory[c] if skill and c in memory else self.alt.choice([q for q in self.door if q not in self.opened])
-            yield from walk(self, self.x, 2.5)
             yield from walk(self, p[0] + .5, 2.5)
-            yield from self._enter(p)
-
-    def _enter(self, p):
-        n = len(self.opened)
-        y = 0 if p[1] == 0 else 5
-        for _ in range(120):
-            if self.done or len(self.opened) > n:
-                return
-            b = self.bearing(p[0] + .5, y)
-            yield (("LEFT",) if b > 3 else ("RIGHT",) if b < -3 else ()) + (("W",) if abs(b) < 15 else ()), 1
+            yield from face(self, *self.front(p))
+            yield ("FIRE",), 1
+            yield (), 1
 
 
 class BuildOrder(SubGame):
     id = "build_order"
     skill = "Order steps by what depends on what"
     target = "Minecraft (wood, then table, then pickaxe)"
-    instructions = ("Shapes stand in a room. Touch a shape to make it. The bottom bar shows the rules: each shape "
-                    "needs the small shapes below it first. Touching a shape too early loses. Make the "
-                    "shape in the white box. Keys: W, S, A, D, LEFT, RIGHT.")
+    instructions = ("Shapes stand in a room. Stand near a shape, face it and press FIRE to make it. The bottom bar shows the rules: each shape "
+                    "needs the small shapes below it first. Making a shape too early loses. Make the "
+                    "shape in the white box. Keys: W, S, A, D, LEFT, RIGHT, FIRE.")
     removed_note = "The rules show grey squares instead of what each shape needs."
     control_note = "The same number of grey squares are added in an unused part of the bar. The rules stay visible."
     knobs = {1: dict(n=5, free=2), 2: dict(n=6, free=3), 3: dict(n=7, free=4)}
@@ -351,7 +354,7 @@ class BuildOrder(SubGame):
         looks = self.rng.sample(self.LOOKS, n)
         ring = [(6 + 4 * math.cos(2 * math.pi * i / n + .4), 6 + 4 * math.sin(2 * math.pi * i / n + .4)) for i in range(n)]
         self.rng.shuffle(ring)
-        self.need, self.made, self.n = need, [], n
+        self.need, self.made, self.n, self.held = need, [], n, False
         self.things = [Thing(x, y, c, s, .8, .42, name=i) for i, ((x, y), (c, s)) in enumerate(zip(ring, looks))]
         self.rows = self.rng.sample(range(n), n)          # the rule list is not in the right order
 
@@ -360,14 +363,16 @@ class BuildOrder(SubGame):
         return sum(all(set(need[v]) <= set(p[:i]) for i, v in enumerate(p)) for p in itertools.permutations(range(n)))
 
     def rules(self, keys):
-        for t in self.things:
-            if t.alive and self.dist(t.x, t.y) < .6:
-                if not set(self.need[t.name]) <= set(self.made):
-                    return self.end(False, "made too early")
-                self.made.append(t.name)
-                t.alive = False
-                if t.name == self.n - 1:
-                    self.end(True, "goal made")
+        near = [t for t in self.things if t.alive and self.dist(t.x, t.y) < 1.6 and abs(self.bearing(t.x, t.y)) < 20]
+        if "FIRE" in keys and not self.held and near:
+            t = min(near, key=lambda t: self.dist(t.x, t.y))
+            if not set(self.need[t.name]) <= set(self.made):
+                return self.end(False, "made too early")
+            self.made.append(t.name)
+            t.alive = False
+            if t.name == self.n - 1:
+                self.end(True, "goal made")
+        self.held = "FIRE" in keys
 
     def hud(self, d):
         w = 320 // self.n
@@ -391,30 +396,10 @@ class BuildOrder(SubGame):
             left = [t for t in self.things if t.alive]
             ready = [t for t in left if skill and rules and set(rules[t.name]) <= set(self.made)]
             t = min(ready or left, key=lambda t: self.dist(t.x, t.y))
-            yield from self._go(t)
-
-    def _go(self, t):
-        """Walk to a shape and keep clear of the others."""
-        for _ in range(400):
-            if self.done or not t.alive:
-                return
-            x, y = t.x, t.y
-            for o in self.things:
-                if o is not t and o.alive:
-                    d, along = self._off_path(o, t)
-                    if along and abs(d) < .95:
-                        x, y = 6.0, 6.0         # go through the middle, which is always empty
-            if (x, y) == (6.0, 6.0) and self.dist(6, 6) < .3:
-                x, y = t.x, t.y
-            b = self.bearing(x, y)
-            yield (("LEFT",) if b > 3 else ("RIGHT",) if b < -3 else ()) + (("W",) if abs(b) < 12 else ()), 1
-
-    def _off_path(self, o, t):
-        L = self.dist(t.x, t.y)
-        ux, uy = (t.x - self.x) / L, (t.y - self.y) / L
-        ox, oy = o.x - self.x, o.y - self.y
-        a = ox * ux + oy * uy
-        return ox * uy - oy * ux, 0 < a < L
+            yield from walk(self, t.x, t.y, 1.2)
+            yield from face(self, t.x, t.y)
+            yield ("FIRE",), 1
+            yield (), 1
 
 
 GAMES = {g.id: g for g in (LeadShot, FirstThreat, DarkDoors, BuildOrder)}
