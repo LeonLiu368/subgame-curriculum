@@ -1,0 +1,16 @@
+[project]
+name = "subgame-curriculum"
+version = "0.1.0"
+description = "Split a hard game into small, checked sub-games and train an agent on them"
+requires-python = ">=3.10"
+dependencies = ["numpy", "pillow"]
+
+[project.optional-dependencies]
+analysis = ["vizdoom", "pyyaml"]
+dev = ["pytest"]
+
+[tool.setuptools]
+packages = ["subgames"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]

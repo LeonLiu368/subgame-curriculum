@@ -1,0 +1,170 @@
+{
+ "lead_shot/1": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 0,
+   "removed": 0,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 8.455616946072368e-18,
+  "keep": true,
+  "solver_ticks": 157
+ },
+ "lead_shot/2": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 29,
+   "solver, no skill": 0,
+   "removed": 0,
+   "control": 29
+  },
+  "n": 30,
+  "p_removed": 2.621241253282434e-16,
+  "keep": true,
+  "solver_ticks": 195
+ },
+ "lead_shot/3": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 27,
+   "solver, no skill": 0,
+   "removed": 0,
+   "control": 27
+  },
+  "n": 30,
+  "p_removed": 4.6133846057770837e-14,
+  "keep": true,
+  "solver_ticks": 221
+ },
+ "first_threat/1": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 0,
+   "removed": 3,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 4.6133846057770837e-14,
+  "keep": true,
+  "solver_ticks": 124
+ },
+ "first_threat/2": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 0,
+   "removed": 2,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 4.1939860052518944e-15,
+  "keep": true,
+  "solver_ticks": 150
+ },
+ "first_threat/3": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 0,
+   "removed": 2,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 4.1939860052518944e-15,
+  "keep": true,
+  "solver_ticks": 173
+ },
+ "dark_doors/1": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 1,
+   "removed": 0,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 8.455616946072368e-18,
+  "keep": true,
+  "solver_ticks": 306
+ },
+ "dark_doors/2": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 1,
+   "removed": 0,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 8.455616946072368e-18,
+  "keep": true,
+  "solver_ticks": 339
+ },
+ "dark_doors/3": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 0,
+   "removed": 0,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 8.455616946072368e-18,
+  "keep": true,
+  "solver_ticks": 462
+ },
+ "build_order/1": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 1,
+   "removed": 1,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 2.621241253282434e-16,
+  "keep": true,
+  "solver_ticks": 390
+ },
+ "build_order/2": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 0,
+   "removed": 0,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 8.455616946072368e-18,
+  "keep": true,
+  "solver_ticks": 438
+ },
+ "build_order/3": {
+  "wins": {
+   "no-op": 0,
+   "random keys": 0,
+   "solver": 30,
+   "solver, no skill": 0,
+   "removed": 0,
+   "control": 30
+  },
+  "n": 30,
+  "p_removed": 8.455616946072368e-18,
+  "keep": true,
+  "solver_ticks": 506
+ }
+}
